@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>노무·HR 브리핑 — LG에너지솔루션</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#1a1a1a;--ink2:#3d3d3d;--ink3:#6b6b6b;
+  --paper:#f5f1eb;--paper2:#ede9e2;--rule:#c8c0b4;
+  --accent:#c0392b;--accent2:#2c5f8a;--green:#27795e;--purple:#6b4c9a;
+}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+
+.masthead{background:var(--ink);color:var(--paper);padding:20px 32px 14px;border-bottom:4px solid var(--accent);}
+.masthead-top{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+.masthead-title{font-family:'Nanum Myeongjo',serif;font-size:30px;font-weight:800;}
+.masthead-title span{color:var(--accent);}
+.masthead-org{font-size:11px;color:#a09888;}
+.masthead-sub{font-size:11px;color:#7a7268;border-top:1px solid #333;padding-top:8px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
+.masthead-date{font-size:11px;color:#a09888;}
+
+.cat-bar{background:var(--paper2);border-bottom:1px solid var(--rule);padding:10px 32px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.cat-label{font-size:10px;font-weight:600;color:var(--ink3);letter-spacing:1px;text-transform:uppercase;margin-right:4px;}
+.cat-btn{font-size:11px;padding:4px 12px;border-radius:2px;border:1px solid var(--rule);background:transparent;color:var(--ink2);cursor:pointer;font-family:inherit;transition:all .15s;}
+.cat-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.cat-btn.active{color:white;border-color:transparent;}
+.cat-btn[data-cat="all"].active{background:var(--ink);}
+.cat-btn[data-cat="labor"].active{background:var(--accent);}
+.cat-btn[data-cat="hr"].active{background:var(--accent2);}
+.cat-btn[data-cat="industry"].active{background:var(--green);}
+.cat-btn[data-cat="policy"].active{background:var(--purple);}
+
+.refresh-bar{background:white;border-bottom:1px solid var(--rule);padding:8px 32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.refresh-btn{font-family:'Nanum Myeongjo',serif;font-size:13px;font-weight:700;padding:7px 20px;background:var(--accent);color:white;border:none;cursor:pointer;transition:all .2s;}
+.refresh-btn:hover:not(:disabled){background:#a93226;}
+.refresh-btn:disabled{background:var(--ink3);cursor:not-allowed;}
+.refresh-hint{font-size:11px;color:var(--ink3);}
+.last-updated{font-size:11px;color:var(--ink3);margin-left:auto;}
+
+.main{padding:24px 32px;max-width:1100px;margin:0 auto;}
+
+/* 뉴스 섹션 */
+.section{margin-bottom:32px;}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.section-tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;color:white;}
+.section-tag.labor{background:var(--accent);}
+.section-tag.hr{background:var(--accent2);}
+.section-tag.industry{background:var(--green);}
+.section-tag.policy{background:var(--purple);}
+.section-rule{flex:1;height:1px;background:var(--rule);}
+.section-count{font-size:10px;color:var(--ink3);}
+
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0;border-top:2px solid var(--ink);}
+.news-item{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);}
+.news-item:nth-child(3n){border-right:none;}
+.news-source{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;}
+.news-headline{font-family:'Nanum Myeongjo',serif;font-size:15px;font-weight:700;line-height:1.45;margin-bottom:6px;color:var(--ink);}
+.news-headline a{color:inherit;text-decoration:none;}
+.news-headline a:hover{color:var(--accent);text-decoration:underline;}
+.news-date{font-size:10px;color:var(--ink3);}
+
+/* 로딩 */
+.loading{display:none;padding:48px 0;text-align:center;}
+.loading.active{display:block;}
+.spinner{width:28px;height:28px;border:2px solid var(--rule);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:12px;color:var(--ink3);font-style:italic;}
+
+/* 에러 */
+.error-msg{display:none;background:#fdf0ef;border-left:3px solid var(--accent);padding:12px 16px;font-size:12px;color:var(--accent);margin-bottom:16px;}
+.error-msg.active{display:block;}
+
+/* 빈 상태 */
+.empty{padding:48px 0;text-align:center;color:var(--ink3);font-size:13px;}
+
+/* 반응형 */
+@media(max-width:600px){
+  .masthead,.cat-bar,.refresh-bar,.main{padding-left:16px;padding-right:16px;}
+  .news-grid{grid-template-columns:1fr;}
+  .news-item{border-right:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-top">
+    <div class="masthead-title">노무·<span>HR</span> 브리핑</div>
+    <div class="masthead-org">LG에너지솔루션 노사관계팀</div>
+  </div>
+  <div class="masthead-sub">
+    <span>📋 노동·노사 &nbsp;|&nbsp; 🏢 인사·조직 &nbsp;|&nbsp; 🏭 배터리·제조업 &nbsp;|&nbsp; 📜 정책·법령</span>
+    <span class="masthead-date" id="today-date"></span>
+  </div>
+</div>
+
+<div class="cat-bar">
+  <span class="cat-label">카테고리</span>
+  <button class="cat-btn active" data-cat="all">전체</button>
+  <button class="cat-btn" data-cat="labor">노동·노사</button>
+  <button class="cat-btn" data-cat="hr">인사·조직</button>
+  <button class="cat-btn" data-cat="industry">배터리·제조업</button>
+  <button class="cat-btn" data-cat="policy">정책·법령</button>
+</div>
+
+<div class="refresh-bar">
+  <button class="refresh-btn" id="refresh-btn" onclick="loadAllFeeds()">🔄 뉴스 새로고침</button>
+  <span class="refresh-hint">주요 노무·HR 매체 RSS를 실시간으로 수집합니다</span>
+  <span class="last-updated" id="last-updated"></span>
+</div>
+
+<div class="main">
+  <div class="error-msg" id="error-msg"></div>
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">뉴스 수집 중...</div>
+  </div>
+  <div id="news-container"></div>
+</div>
+
+<script>
+// 날짜
+const today = new Date();
+document.getElementById('today-date').textContent =
+  today.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+
+// RSS 소스 정의 — 카테고리별
+const SOURCES = [
+  // 노동·노사
+  { cat:'labor', name:'매일노동뉴스', rss:'https://api.rss2json.com/v1/api.json?rss_url=https://www.labortoday.co.kr/rss/allArticle.xml' },
+  { cat:'labor', name:'노동법률', rss:'https://api.rss2json.com/v1/api.json?rss_url=https://www.worklaw.co.kr/rss/rss.asp' },
+  // 인사·조직
+  { cat:'hr', name:'HR인사이트', rss:'https://api.rss2json.com/v1/api.json?rss_url=https://www.hrinsight.co.kr/rss/allArticle.xml' },
+  { cat:'hr', name:'한국경제(HR)', rss:'https://api.rss2json.com/v1/api.json?rss_url=https://rss.hankyung.com/jobs.xml' },
+  // 배터리·제조업
+  { cat:'industry', name:'전자신문', rss:'https://api.rss2json.com/v1/api.json?rss_url=https://rss.etnews.com/Section901.xml' },
+  { cat:'industry', name:'배터리인사이드', rss:'https://api.rss2json.com/v1/api.json?rss_url=https://inside.lgensol.com/feed' },
+  // 정책·법령
+  { cat:'policy', name:'고용노동부', rss:'https://api.rss2json.com/v1/api.json?rss_url=https://www.moel.go.kr/rss/moel.do' },
+  { cat:'policy', name:'뉴스1(노동)', rss:'https://api.rss2json.com/v1/api.json?rss_url=https://feeds.news1.kr/news1_labor.xml' },
+];
+
+const CAT_META = {
+  labor:   { label:'노동·노사', cls:'labor' },
+  hr:      { label:'인사·조직관리', cls:'hr' },
+  industry:{ label:'배터리·제조업 동향', cls:'industry' },
+  policy:  { label:'정책·법령', cls:'policy' },
+};
+
+let allItems = []; // 전체 뉴스 저장
+let currentCat = 'all';
+
+// 카테고리 버튼
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    renderNews(allItems, currentCat);
+  });
+});
+
+// RSS 날짜 파싱
+function parseDate(str) {
+  if (!str) return new Date(0);
+  return new Date(str);
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return '';
+  return d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+// RSS 하나 fetch
+async function fetchFeed(source) {
+  try {
+    const res = await fetch(source.rss + '&count=8', { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!data.items) return [];
+    return data.items.map(item => ({
+      cat: source.cat,
+      source: source.name,
+      title: item.title ? item.title.replace(/<[^>]+>/g,'').trim() : '',
+      link: item.link || item.url || '#',
+      pubDate: item.pubDate || item.published || '',
+    })).filter(i => i.title);
+  } catch(e) {
+    return [];
+  }
+}
+
+// 전체 fetch
+async function loadAllFeeds() {
+  const btn = document.getElementById('refresh-btn');
+  btn.disabled = true;
+  document.getElementById('error-msg').classList.remove('active');
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('news-container').innerHTML = '';
+
+  const msgs = ['매일노동뉴스 수집 중...','고용노동부 공지 확인 중...','배터리 업계 뉴스 수집 중...','인사·조직 뉴스 정리 중...'];
+  let mi = 0;
+  const iv = setInterval(() => {
+    document.getElementById('loading-text').textContent = msgs[mi++ % msgs.length];
+  }, 1200);
+
+  try {
+    const results = await Promise.allSettled(SOURCES.map(s => fetchFeed(s)));
+    allItems = [];
+    results.forEach(r => { if (r.status === 'fulfilled') allItems.push(...r.value); });
+
+    // 날짜 최신순 정렬
+    allItems.sort((a,b) => parseDate(b.pubDate) - parseDate(a.pubDate));
+
+    clearInterval(iv);
+    document.getElementById('loading').classList.remove('active');
+
+    if (allItems.length === 0) {
+      document.getElementById('error-msg').textContent = '⚠ 뉴스를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.';
+      document.getElementById('error-msg').classList.add('active');
+    } else {
+      renderNews(allItems, currentCat);
+      document.getElementById('last-updated').textContent =
+        '마지막 업데이트: ' + new Date().toLocaleTimeString('ko-KR', {hour:'2-digit',minute:'2-digit'});
+    }
+  } catch(e) {
+    clearInterval(iv);
+    document.getElementById('loading').classList.remove('active');
+    document.getElementById('error-msg').textContent = '⚠ 오류: ' + e.message;
+    document.getElementById('error-msg').classList.add('active');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderNews(items, filterCat) {
+  const container = document.getElementById('news-container');
+  const filtered = filterCat === 'all' ? items : items.filter(i => i.cat === filterCat);
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty">해당 카테고리 뉴스가 없습니다.</div>';
+    return;
+  }
+
+  // 카테고리별로 그룹핑
+  const cats = filterCat === 'all' ? ['labor','hr','industry','policy'] : [filterCat];
+  let html = '';
+
+  cats.forEach(cat => {
+    const catItems = filtered.filter(i => i.cat === cat);
+    if (catItems.length === 0) return;
+    const meta = CAT_META[cat];
+
+    html += `<div class="section" data-cat="${cat}">`;
+    html += `<div class="section-header">
+      <span class="section-tag ${meta.cls}">${meta.label}</span>
+      <div class="section-rule"></div>
+      <span class="section-count">${catItems.length}건</span>
+    </div>`;
+    html += '<div class="news-grid">';
+    catItems.slice(0, 9).forEach(item => {
+      html += `<div class="news-item">
+        <div class="news-source">${esc(item.source)}</div>
+        <div class="news-headline"><a href="${esc(item.link)}" target="_blank" rel="noopener">${esc(item.title)}</a></div>
+        <div class="news-date">${formatDate(item.pubDate)}</div>
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+
+  container.innerHTML = html;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// 페이지 로드 시 자동 실행
+loadAllFeeds();
+</script>
+</body>
+</html>
